@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dropout Risk Predictor</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="header-inner">
+      <span class="header-icon">🎓</span>
+      <div>
+        <h1>Dropout Risk Predictor</h1>
+        <p>Predict a student's dropout risk based on their course engagement</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+    <form id="predictForm">
+
+      <!-- ---- Section 1: Student Info ---- -->
+      <section class="card">
+        <h2 class="section-title">Student Information</h2>
+        <div class="grid-2">
+
+          <div class="form-group">
+            <label for="YoB">Year of Birth</label>
+            <input type="number" id="YoB" name="YoB"
+                   placeholder="e.g. 1995" min="1930" max="2010" required />
+          </div>
+
+          <div class="form-group">
+            <!-- CHANGE: add/remove education levels to match your dataset -->
+            <label for="LoE_DI">Level of Education</label>
+            <select id="LoE_DI" name="LoE_DI" required>
+              <option value="" disabled selected>Select level</option>
+              <option value="Less than Secondary">Less than Secondary</option>
+              <option value="Secondary">Secondary</option>
+              <option value="Bachelor's">Bachelor's</option>
+              <option value="Master's">Master's</option>
+              <option value="Doctorate">Doctorate</option>
+              <option value="Unknown">Unknown / Prefer not to say</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <!-- CHANGE: add/remove countries to match your dataset -->
+            <label for="final_cc_cname_DI">Country</label>
+            <select id="final_cc_cname_DI" name="final_cc_cname_DI" required>
+              <option value="" disabled selected>Select country</option>
+              <option>Australia</option>
+              <option>Bangladesh</option>
+              <option>Brazil</option>
+              <option>Canada</option>
+              <option>China</option>
+              <option>Colombia</option>
+              <option>Egypt</option>
+              <option>France</option>
+              <option>Germany</option>
+              <option>Greece</option>
+              <option>India</option>
+              <option>Indonesia</option>
+              <option>Japan</option>
+              <option>Mexico</option>
+              <option>Morocco</option>
+              <option>Nigeria</option>
+              <option>Other Africa</option>
+              <option>Other East Asia</option>
+              <option>Other Europe</option>
+              <option>Other Middle East/Central Asia</option>
+              <option>Other North &amp; Central Amer., Caribbean</option>
+              <option>Other Oceania</option>
+              <option>Other South America</option>
+              <option>Other South Asia</option>
+              <option>Pakistan</option>
+              <option>Philippines</option>
+              <option>Poland</option>
+              <option>Portugal</option>
+              <option>Russian Federation</option>
+              <option>Spain</option>
+              <option>Ukraine</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>Unknown/Other</option>
+            </select>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ---- Section 2: Course Activity ---- -->
+      <section class="card">
+        <h2 class="section-title">Course Activity</h2>
+
+        <!-- Binary flags -->
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <input type="checkbox" id="registered" name="registered" checked />
+            <label for="registered">
+              <span class="toggle-label">Registered</span>
+              <span class="toggle-desc">Student is enrolled in the course</span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <input type="checkbox" id="viewed" name="viewed" />
+            <label for="viewed">
+              <span class="toggle-label">Viewed</span>
+              <span class="toggle-desc">Has viewed course content</span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <input type="checkbox" id="explored" name="explored" />
+            <label for="explored">
+              <span class="toggle-label">Explored</span>
+              <span class="toggle-desc">Has explored &gt;50% of chapters</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Engagement numbers -->
+        <div class="grid-3 mt-16">
+
+          <div class="form-group">
+            <label for="nevents">Total Events</label>
+            <input type="number" id="nevents" name="nevents"
+                   placeholder="e.g. 500" min="0" value="0" required />
+            <span class="hint">Interactions logged by the platform</span>
+          </div>
+
+          <div class="form-group">
+            <label for="ndays_act">Active Days</label>
+            <input type="number" id="ndays_act" name="ndays_act"
+                   placeholder="e.g. 10" min="0" value="0" required />
+            <span class="hint">Days with at least one activity</span>
+          </div>
+
+          <div class="form-group">
+            <label for="nplay_video">Videos Played</label>
+            <input type="number" id="nplay_video" name="nplay_video"
+                   placeholder="e.g. 20" min="0" value="0" required />
+            <span class="hint">Number of video plays</span>
+          </div>
+
+          <div class="form-group">
+            <label for="nchapters">Chapters Accessed</label>
+            <input type="number" id="nchapters" name="nchapters"
+                   placeholder="e.g. 5" min="0" value="0" required />
+            <span class="hint">Unique chapters visited</span>
+          </div>
+
+          <div class="form-group">
+            <label for="nforum_posts">Forum Posts</label>
+            <input type="number" id="nforum_posts" name="nforum_posts"
+                   placeholder="e.g. 2" min="0" value="0" required />
+            <span class="hint">Posts made in discussion forums</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ---- Submit ---- -->
+      <button type="submit" id="submitBtn" class="btn-predict">
+        <span id="btnText">Predict Dropout Risk</span>
+        <span id="spinner" class="spinner hidden"></span>
+      </button>
+
+    </form>
+
+    <!-- ===== RESULT CARD ===== -->
+    <div id="resultCard" class="result-card hidden">
+      <div id="resultIcon" class="result-icon"></div>
+      <div class="result-body">
+        <p class="result-label">Predicted Risk Level</p>
+        <h2 id="resultText" class="result-value"></h2>
+        <p id="resultProb" class="result-prob"></p>
+        <p id="resultDesc" class="result-desc"></p>
+      </div>
+    </div>
+
+    <!-- ===== ERROR CARD ===== -->
+    <div id="errorCard" class="error-card hidden">
+      <span class="error-icon">⚠️</span>
+      <p id="errorText"></p>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Dropout Risk Prediction System &copy; 2025 &nbsp;|&nbsp; Powered by Random Forest</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
