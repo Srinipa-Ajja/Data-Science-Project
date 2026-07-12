@@ -1,99 +1,140 @@
 /* =====================================================
-   script.js  –  Dropout Risk Predictor
+   script.js  –  EduRetention AI Interactive Dashboard
    ===================================================== */
 
-// ---- Config for result display ----
-// CHANGE: update descriptions or icons here
 const RISK_CONFIG = {
   "Low Risk": {
-    cls:  "low",
-    icon: "✅",
-    desc: "This student shows strong engagement and is likely to complete the course. Keep monitoring to maintain momentum.",
+    cls:  "risk-low",
+    desc: "Strong Student Retention. This student exhibits high course engagement across multiple dimensions and is highly likely to earn a certificate. Maintain normal support and encourage peer mentorship roles.",
   },
   "Medium Risk": {
-    cls:  "medium",
-    icon: "⚠️",
-    desc: "This student shows moderate engagement. Early intervention — such as reminders or check-ins — is recommended.",
+    cls:  "risk-medium",
+    desc: "Moderate Retention Risk. Engagement is inconsistent. Early intervention — such as target reminder emails, checking in on discussion forums, or suggesting study schedules — is recommended to prevent dropping out.",
   },
   "High Risk": {
-    cls:  "high",
-    icon: "🚨",
-    desc: "This student shows low engagement and is at high risk of dropping out. Immediate outreach and support is advised.",
+    cls:  "risk-high",
+    desc: "Critical Dropout Risk. Extremely low engagement levels detected. Immediate proactive outreach is highly advised. Offer direct academic support, check for technical barriers, or provide course-mapping guidance.",
   },
 };
 
 // ---- DOM References ----
-const form       = document.getElementById("predictForm");
+const form        = document.getElementById("predictForm");
 const submitBtn  = document.getElementById("submitBtn");
 const btnText    = document.getElementById("btnText");
 const spinner    = document.getElementById("spinner");
-const resultCard = document.getElementById("resultCard");
-const resultIcon = document.getElementById("resultIcon");
-const resultText = document.getElementById("resultText");
-const resultProb = document.getElementById("resultProb");
-const resultDesc = document.getElementById("resultDesc");
-const errorCard  = document.getElementById("errorCard");
-const errorText  = document.getElementById("errorText");
 
+// States
+const blankState  = document.getElementById("blankState");
+const resultCard  = document.getElementById("resultCard");
+const errorCard   = document.getElementById("errorCard");
 
-// ---- Helper: show / hide loading state ----
+// Result Elements
+const resultText      = document.getElementById("resultText");
+const resultProbText  = document.getElementById("resultProbText");
+const resultDesc      = document.getElementById("resultDesc");
+const gaugeFill       = document.getElementById("gaugeFill");
+const errorText       = document.getElementById("errorText");
+
+// Benchmark Elements
+const eventBenchBar   = document.getElementById("eventBenchBar");
+const eventBenchText  = document.getElementById("eventBenchText");
+const daysBenchBar    = document.getElementById("daysBenchBar");
+const daysBenchText   = document.getElementById("daysBenchText");
+
+// ---- Helper: Set Loading State ----
 function setLoading(isLoading) {
   submitBtn.disabled = isLoading;
-  btnText.textContent = isLoading ? "Analysing..." : "Predict Dropout Risk";
+  btnText.textContent = isLoading ? "Computing Risk Metrics..." : "Compute Retention Analytics";
   spinner.classList.toggle("hidden", !isLoading);
 }
 
-// ---- Helper: hide both result and error cards ----
-function resetCards() {
-  resultCard.className = "result-card hidden";
+// ---- Helper: Reset Display States ----
+function resetDisplay() {
+  blankState.classList.add("hidden");
+  resultCard.classList.add("hidden");
   errorCard.classList.add("hidden");
 }
 
-// ---- Helper: display prediction result ----
-function showResult(risk, probability) {
+// ---- Helper: Animate SVG Gauge ----
+function animateGauge(probability) {
+  const radius = 50;
+  const circumference = 2 * Math.PI * radius; // ~314.159
+  
+  // Set stroke-dasharray
+  gaugeFill.style.strokeDasharray = `${circumference}`;
+  
+  // Calculate offset based on probability
+  // 1.0 prob = offset 0 (full circle)
+  // 0.0 prob = offset circumference (empty circle)
+  const offset = circumference - (probability * circumference);
+  
+  // Apply offset after a slight delay to trigger CSS transition
+  setTimeout(() => {
+    gaugeFill.style.strokeDashoffset = offset;
+  }, 50);
+}
+
+// ---- Helper: Render Benchmarks ----
+function updateBenchmarks(events, days) {
+  // We define standard upper limits for visualization purposes
+  const maxEventsVal = 3000;
+  const maxDaysVal   = 60;
+  
+  const eventPct = Math.min((events / maxEventsVal) * 100, 100);
+  const daysPct  = Math.min((days / maxDaysVal) * 100, 100);
+  
+  eventBenchBar.style.width = `${eventPct}%`;
+  eventBenchText.textContent = `${events.toLocaleString()} events (${eventPct.toFixed(0)}% of benchmark)`;
+  
+  daysBenchBar.style.width = `${daysPct}%`;
+  daysBenchText.textContent = `${days} days (${daysPct.toFixed(0)}% of benchmark)`;
+}
+
+// ---- Helper: Display Prediction Result ----
+function showResult(risk, probability, payload) {
   const cfg = RISK_CONFIG[risk] || RISK_CONFIG["High Risk"];
 
-  // Apply colour class
-  resultCard.className = `result-card ${cfg.cls}`;
+  // Reset classes and add risk class
+  resultCard.className = "result-container";
+  resultCard.classList.add(cfg.cls);
 
-  resultIcon.textContent = cfg.icon;
+  // Set values
   resultText.textContent = risk;
+  resultProbText.textContent = `${(probability * 100).toFixed(1)}%`;
   resultDesc.textContent = cfg.desc;
-  resultProb.textContent =
-    `Certification probability: ${(probability * 100).toFixed(1)}%`;
 
-  // Scroll smoothly into view
+  // Animate Gauge & progress bars
+  animateGauge(probability);
+  updateBenchmarks(payload.nevents, payload.ndays_act);
+
+  // Reveal results
+  resultCard.classList.remove("hidden");
   resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// ---- Helper: display error ----
+// ---- Helper: Display Error ----
 function showError(message) {
   errorText.textContent = message;
   errorCard.classList.remove("hidden");
   errorCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// ---- Helper: read checkbox as 0 / 1 ----
+// ---- Helper Inputs ----
 function checkVal(id) {
   return document.getElementById(id).checked ? 1 : 0;
 }
 
-// ---- Helper: read numeric input ----
 function numVal(id) {
   return parseFloat(document.getElementById(id).value) || 0;
 }
 
-
-// ---- Form Submit ----
+// ---- Form Submit Event ----
 form.addEventListener("submit", async (event) => {
-  event.preventDefault();   // prevent page reload
-  resetCards();
+  event.preventDefault();
+  resetDisplay();
   setLoading(true);
 
-  // -------------------------------------------------------
-  // Build request payload
-  // CHANGE: add/remove fields here to match app.py features
-  // -------------------------------------------------------
+  // Build payload (exactly matching app.py features)
   const payload = {
     YoB:               numVal("YoB"),
     LoE_DI:            document.getElementById("LoE_DI").value,
@@ -118,16 +159,14 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json();
 
     if (!response.ok) {
-      // Server returned an error (4xx / 5xx)
-      showError(data.error || "Server error. Please try again.");
+      showError(data.error || "Inference failed. Check inputs.");
       return;
     }
 
-    showResult(data.risk, data.probability);
+    showResult(data.risk, data.probability, payload);
 
   } catch (err) {
-    // Network error or JSON parse failure
-    showError("Could not reach the server. Make sure Flask is running.");
+    showError("Could not reach API server. Ensure Flask application is running on port 5000.");
   } finally {
     setLoading(false);
   }

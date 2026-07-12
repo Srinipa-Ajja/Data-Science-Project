@@ -3,54 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dropout Risk Predictor</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <meta name="description" content="Predict and evaluate student retention and dropout risk in MOOCs using advanced machine learning models based on course engagement metrics." />
+  <title>Student Retention Dashboard &amp; Dropout Risk Predictor</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/static/style.css?v=1.0.1" />
 </head>
 <body>
 
   <!-- ===== HEADER ===== -->
   <header>
     <div class="header-inner">
-      <span class="header-icon">🎓</span>
-      <div>
-        <h1>Dropout Risk Predictor</h1>
-        <p>Predict a student's dropout risk based on their course engagement</p>
+      <div class="header-branding">
+        <span class="header-icon-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="header-svg"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+        </span>
+        <div>
+          <h1>EduRetention AI</h1>
+          <p>Predicting student dropout risk in massive open online courses (MOOCs)</p>
+        </div>
+      </div>
+      <div class="header-badge">
+        <span class="pulse-indicator"></span>
+        <span class="badge-text">Model Active: Random Forest</span>
       </div>
     </div>
   </header>
 
-  <!-- ===== MAIN ===== -->
-  <main>
-    <form id="predictForm">
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="dashboard-container">
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: INPUT FORM -->
+      <section class="panel-card form-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Student Profile Inputs</h2>
+          <p class="panel-subtitle">Configure demographic and engagement attributes to test dropout risk.</p>
+        </div>
+        
+        <form id="predictForm">
+          
+          <div class="form-section-title">Demographics &amp; Enrolment</div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="YoB">Year of Birth</label>
+              <input type="number" id="YoB" name="YoB"
+                     placeholder="e.g. 1995" min="1930" max="2010" required />
+            </div>
 
-      <!-- ---- Section 1: Student Info ---- -->
-      <section class="card">
-        <h2 class="section-title">Student Information</h2>
-        <div class="grid-2">
-
-          <div class="form-group">
-            <label for="YoB">Year of Birth</label>
-            <input type="number" id="YoB" name="YoB"
-                   placeholder="e.g. 1995" min="1930" max="2010" required />
+            <div class="form-group">
+              <label for="LoE_DI">Level of Education</label>
+              <select id="LoE_DI" name="LoE_DI" required>
+                <option value="" disabled selected>Select level</option>
+                <option value="Less than Secondary">Less than Secondary</option>
+                <option value="Secondary">Secondary</option>
+                <option value="Bachelor's">Bachelor's</option>
+                <option value="Master's">Master's</option>
+                <option value="Doctorate">Doctorate</option>
+                <option value="Unknown">Unknown / Prefer not to say</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group">
-            <!-- CHANGE: add/remove education levels to match your dataset -->
-            <label for="LoE_DI">Level of Education</label>
-            <select id="LoE_DI" name="LoE_DI" required>
-              <option value="" disabled selected>Select level</option>
-              <option value="Less than Secondary">Less than Secondary</option>
-              <option value="Secondary">Secondary</option>
-              <option value="Bachelor's">Bachelor's</option>
-              <option value="Master's">Master's</option>
-              <option value="Doctorate">Doctorate</option>
-              <option value="Unknown">Unknown / Prefer not to say</option>
-            </select>
-          </div>
-
-          <div class="form-group full-width">
-            <!-- CHANGE: add/remove countries to match your dataset -->
-            <label for="final_cc_cname_DI">Country</label>
+            <label for="final_cc_cname_DI">Country of Origin</label>
             <select id="final_cc_cname_DI" name="final_cc_cname_DI" required>
               <option value="" disabled selected>Select country</option>
               <option>Australia</option>
@@ -90,108 +110,159 @@
             </select>
           </div>
 
+          <div class="form-section-title">Binary Interaction Flags</div>
+          <div class="toggle-container">
+            <div class="toggle-card">
+              <input type="checkbox" id="registered" name="registered" checked />
+              <label for="registered" class="toggle-card-label">
+                <span class="toggle-title">Registered</span>
+                <span class="toggle-desc">Successfully enrolled</span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <input type="checkbox" id="viewed" name="viewed" />
+              <label for="viewed" class="toggle-card-label">
+                <span class="toggle-title">Viewed</span>
+                <span class="toggle-desc">Viewed course material</span>
+              </label>
+            </div>
+            <div class="toggle-card">
+              <input type="checkbox" id="explored" name="explored" />
+              <label for="explored" class="toggle-card-label">
+                <span class="toggle-title">Explored</span>
+                <span class="toggle-desc">Visited &gt;50% of chapters</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section-title">Granular Activity Metrics</div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="nevents">Total Events</label>
+              <input type="number" id="nevents" name="nevents"
+                     placeholder="0" min="0" value="0" required />
+              <span class="field-hint">Logged actions</span>
+            </div>
+
+            <div class="form-group">
+              <label for="ndays_act">Active Days</label>
+              <input type="number" id="ndays_act" name="ndays_act"
+                     placeholder="0" min="0" value="0" required />
+              <span class="field-hint">Days with activity</span>
+            </div>
+
+            <div class="form-group">
+              <label for="nplay_video">Videos Played</label>
+              <input type="number" id="nplay_video" name="nplay_video"
+                     placeholder="0" min="0" value="0" required />
+              <span class="field-hint">Video click events</span>
+            </div>
+
+            <div class="form-group">
+              <label for="nchapters">Chapters Visited</label>
+              <input type="number" id="nchapters" name="nchapters"
+                     placeholder="0" min="0" value="0" required />
+              <span class="field-hint">Unique chapters</span>
+            </div>
+
+            <div class="form-group">
+              <label for="nforum_posts">Forum Posts</label>
+              <input type="number" id="nforum_posts" name="nforum_posts"
+                     placeholder="0" min="0" value="0" required />
+              <span class="field-hint">Comments/Posts</span>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">
+            <span id="btnText">Compute Retention Analytics</span>
+            <span id="spinner" class="btn-spinner hidden"></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN: RESULTS & METRICS -->
+      <section class="panel-card results-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Inference &amp; Predictions</h2>
+          <p class="panel-subtitle">Results are calculated instantly via Random Forest model pipeline.</p>
+        </div>
+
+        <!-- Default Blank State -->
+        <div id="blankState" class="blank-state">
+          <div class="blank-state-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="blank-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <h3>Awaiting Input</h3>
+          <p>Fill out the student demographic and engagement metrics in the left panel and click compute to see real-time retention results.</p>
+        </div>
+
+        <!-- Result Content (Hidden by default) -->
+        <div id="resultCard" class="result-container hidden">
+          <div class="gauge-section">
+            <div class="gauge-container">
+              <svg class="progress-gauge" viewBox="0 0 120 120">
+                <!-- Background track -->
+                <circle class="gauge-track" cx="60" cy="60" r="50" fill="transparent" stroke-width="8" />
+                <!-- Animated indicator -->
+                <circle id="gaugeFill" class="gauge-fill" cx="60" cy="60" r="50" fill="transparent" stroke-width="8" />
+              </svg>
+              <div class="gauge-content">
+                <span class="gauge-prob-val" id="resultProbText">0%</span>
+                <span class="gauge-prob-label">Cert. Probability</span>
+              </div>
+            </div>
+            
+            <div class="risk-badge-wrapper">
+              <span class="risk-badge-label">Assessed Retention Risk</span>
+              <div class="risk-value-badge" id="resultText">Low Risk</div>
+            </div>
+          </div>
+
+          <!-- Description and feedback -->
+          <div class="analysis-card" id="analysisDetails">
+            <h4 class="analysis-title">Interactive Analysis &amp; Guidance</h4>
+            <p id="resultDesc" class="analysis-description"></p>
+          </div>
+
+          <!-- Feature status benchmarks -->
+          <div class="benchmarks-card">
+            <h4 class="analysis-title">Student Engagement Benchmarks</h4>
+            <div class="benchmark-item">
+              <span class="bench-label">Interaction Level</span>
+              <div class="bench-bar-container">
+                <div id="eventBenchBar" class="bench-bar" style="width: 0%"></div>
+              </div>
+              <span class="bench-val" id="eventBenchText">0 events</span>
+            </div>
+            <div class="benchmark-item">
+              <span class="bench-label">Active Days</span>
+              <div class="bench-bar-container">
+                <div id="daysBenchBar" class="bench-bar" style="width: 0%"></div>
+              </div>
+              <span class="bench-val" id="daysBenchText">0 days</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Card (Hidden by default) -->
+        <div id="errorCard" class="error-container hidden">
+          <div class="error-header">
+            <span class="error-icon">⚠️</span>
+            <span class="error-title">Inference Error</span>
+          </div>
+          <p id="errorText" class="error-body"></p>
         </div>
       </section>
 
-      <!-- ---- Section 2: Course Activity ---- -->
-      <section class="card">
-        <h2 class="section-title">Course Activity</h2>
-
-        <!-- Binary flags -->
-        <div class="toggle-group">
-          <div class="toggle-item">
-            <input type="checkbox" id="registered" name="registered" checked />
-            <label for="registered">
-              <span class="toggle-label">Registered</span>
-              <span class="toggle-desc">Student is enrolled in the course</span>
-            </label>
-          </div>
-          <div class="toggle-item">
-            <input type="checkbox" id="viewed" name="viewed" />
-            <label for="viewed">
-              <span class="toggle-label">Viewed</span>
-              <span class="toggle-desc">Has viewed course content</span>
-            </label>
-          </div>
-          <div class="toggle-item">
-            <input type="checkbox" id="explored" name="explored" />
-            <label for="explored">
-              <span class="toggle-label">Explored</span>
-              <span class="toggle-desc">Has explored &gt;50% of chapters</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Engagement numbers -->
-        <div class="grid-3 mt-16">
-
-          <div class="form-group">
-            <label for="nevents">Total Events</label>
-            <input type="number" id="nevents" name="nevents"
-                   placeholder="e.g. 500" min="0" value="0" required />
-            <span class="hint">Interactions logged by the platform</span>
-          </div>
-
-          <div class="form-group">
-            <label for="ndays_act">Active Days</label>
-            <input type="number" id="ndays_act" name="ndays_act"
-                   placeholder="e.g. 10" min="0" value="0" required />
-            <span class="hint">Days with at least one activity</span>
-          </div>
-
-          <div class="form-group">
-            <label for="nplay_video">Videos Played</label>
-            <input type="number" id="nplay_video" name="nplay_video"
-                   placeholder="e.g. 20" min="0" value="0" required />
-            <span class="hint">Number of video plays</span>
-          </div>
-
-          <div class="form-group">
-            <label for="nchapters">Chapters Accessed</label>
-            <input type="number" id="nchapters" name="nchapters"
-                   placeholder="e.g. 5" min="0" value="0" required />
-            <span class="hint">Unique chapters visited</span>
-          </div>
-
-          <div class="form-group">
-            <label for="nforum_posts">Forum Posts</label>
-            <input type="number" id="nforum_posts" name="nforum_posts"
-                   placeholder="e.g. 2" min="0" value="0" required />
-            <span class="hint">Posts made in discussion forums</span>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ---- Submit ---- -->
-      <button type="submit" id="submitBtn" class="btn-predict">
-        <span id="btnText">Predict Dropout Risk</span>
-        <span id="spinner" class="spinner hidden"></span>
-      </button>
-
-    </form>
-
-    <!-- ===== RESULT CARD ===== -->
-    <div id="resultCard" class="result-card hidden">
-      <div id="resultIcon" class="result-icon"></div>
-      <div class="result-body">
-        <p class="result-label">Predicted Risk Level</p>
-        <h2 id="resultText" class="result-value"></h2>
-        <p id="resultProb" class="result-prob"></p>
-        <p id="resultDesc" class="result-desc"></p>
-      </div>
     </div>
-
-    <!-- ===== ERROR CARD ===== -->
-    <div id="errorCard" class="error-card hidden">
-      <span class="error-icon">⚠️</span>
-      <p id="errorText"></p>
-    </div>
-
   </main>
 
+  <!-- ===== FOOTER ===== -->
   <footer>
-    <p>Dropout Risk Prediction System &copy; 2025 &nbsp;|&nbsp; Powered by Random Forest</p>
+    <div class="footer-inner">
+      <p>&copy; 2026 EduRetention AI &bull; HarvardX-MITx Analysis Dashboard</p>
+      <p class="footer-meta">Scikit-Learn Random Forest Pipeline v1.0.0</p>
+    </div>
   </footer>
 
   <script src="/static/script.js"></script>
